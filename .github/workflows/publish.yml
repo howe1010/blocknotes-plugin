@@ -6,7 +6,7 @@ name: publish pages
 on:
   push:
     branches: [main]
-    paths: ["index.json", "scripts/**"]
+    paths: ["index.json", "scripts/**", "README.md"]
   workflow_dispatch:
 
 permissions:
