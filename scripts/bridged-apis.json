@@ -1,0 +1,20 @@
+[
+  "/api/notebook/lsNotebooks",
+  "/api/filetree/getIDsByHPath",
+  "/api/filetree/createDocWithMd",
+  "/api/filetree/removeDocByID",
+  "/api/filetree/refreshFiletree",
+  "/api/ui/reloadFiletree",
+  "/api/block/appendBlock",
+  "/api/block/updateBlock",
+  "/api/block/getBlockKramdown",
+  "/api/attr/getBlockAttrs",
+  "/api/attr/setBlockAttrs",
+  "/api/query/sql",
+  "/api/file/getFile",
+  "/api/file/putFile",
+  "/api/file/removeFile",
+  "/api/asset/upload",
+  "/api/asset/insertLocalAssets",
+  "/api/petal/loadPetals"
+]

@@ -1,0 +1,51 @@
+# 发布：校验全部条目 → 用 ed25519 私钥（Actions secret BAZAAR_SIGNING_KEY）对 index.json
+# 签出 index.json.sig → 连同 README 部署到 GitHub Pages。客户端只收通过验签的远程目录，
+# 自定义远程镜像因此才得以开放（镜像必须原样搬运 index.json 与 index.json.sig）。
+name: publish pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["index.json", "scripts/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 发布前校验全部条目
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VALIDATE_MODE: main
+        run: node scripts/validate-index.mjs
+      - name: 签名并组装站点
+        env:
+          BAZAAR_SIGNING_KEY: ${{ secrets.BAZAAR_SIGNING_KEY }}
+        run: |
+          mkdir site
+          cp index.json README.md site/
+          node scripts/sign-index.mjs
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

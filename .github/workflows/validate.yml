@@ -1,0 +1,38 @@
+# PR 校验：结构规则与客户端一致、一次一个条目、资产条目实下附件核对哈希与包内清单、
+# 静态扫描未桥接 API 与外联域名，结果写进 PR 评论。校验不过的 PR 不应合并。
+name: validate index
+
+on:
+  pull_request:
+    paths: ["index.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 校验目录与改动条目
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VALIDATE_MODE: pr
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/validate-index.mjs
+      - name: 结果写进 PR 评论
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          if [ -n "$PR_NUMBER" ] && [ -f validate-comment.md ]; then
+            gh pr comment "$PR_NUMBER" --body-file validate-comment.md
+          fi
