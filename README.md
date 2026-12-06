@@ -63,6 +63,21 @@ https://howe1010.github.io/blocknotes-plugin/index.json
 3. 更新版本：只改 `version` 与 `package` 的 `tag` / `assetId` / `sha256` / `size`，其余字段不动。
 4. 合并后 Pages 自动重新发布，客户端最迟 6 小时后看到新目录；也可在「插件管理 → 市场」里手动刷新。
 
+## 自动化与签名
+
+- **PR 校验**（`validate.yml`）：结构规则与客户端逐条一致、PR 一次只改一个条目、`asset` 条目实下
+  Release 附件核对 SHA-256 / 体积 / 包内 `plugin.json.name`，并静态扫描包内 JS——数出未桥接的
+  内核 API（对照 `scripts/bridged-apis.json`，即印记兼容层已桥接的 18 个端点）与外联域名。
+  扫描结果给评审人看，不是上架门槛。
+- **发布**（`publish.yml`，push 到 `main` 自动触发）：发布前校验全部条目 → 用 ed25519 私钥
+  （Actions secret `BAZAAR_SIGNING_KEY`）对 `index.json` 原始字节签出 `index.json.sig`（一行 base64）
+  → 部署到 Pages。
+- **验签**：客户端内嵌公钥（印记 `rust/src/bazaar.rs` 的 `SIGNING_PUBKEY`），非本机基址的目录必须
+  验签通过才收；因此第三方镜像只要**原样搬运** `index.json` 与 `index.json.sig` 即可作自定义远程镜像，
+  改一个字节都会被整份拒收。
+- 私钥种子只存在 Actions secret 里（无法读回）。丢失即换钥匙：生成新密钥对、更新客户端内嵌公钥并
+  发版，同时重签部署。
+
 ## 设计文档
 
 背景与取舍（为什么只做精选、镜像为何要等索引签名、安全模型）见
